@@ -15,7 +15,7 @@ PM=[(0,4,8,13,19,26,36,0)[R[i]]+(6 if R[i]==0 else 0)for i in range(32)]
 PK=[6-2*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in range(32)]
 def md(a,c):
  r=(R[a]+R[c])//2;f=(C[a]+C[c])//2;return r*4+(f-r%2)//2
-TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=15000
+TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=20000
 class A(Exception):pass
 def cap(b,s,i,p,path,out):
  f=0
@@ -99,7 +99,7 @@ def sr(b,s,d,a,be,pl,n):
  for j,m in enumerate(ms):
   b2=b[:];do(b2,m)
   c=abs(R[m[1]]-R[m[0]])==2
-  w=d-1 if c or j<3 or d<3 else d-2
+  w=d-1 if c or j<4 or d<4 else d-2
   v=-sr(b2,1-s,w,-be,-a,pl+1,0 if c else n+1)
   if w<d-1 and v>a:v=-sr(b2,1-s,d-1,-be,-a,pl+1,0 if c else n+1)
   if v>best:best=v;bm=m
