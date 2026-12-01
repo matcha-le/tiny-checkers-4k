@@ -11,11 +11,11 @@ def nb(i,dr,df):
   return s,-1
  return -1,-1
 NB=[[nb(i,dr,df)for dr,df in((1,1),(1,-1),(-1,1),(-1,-1))]for i in range(32)]
-PM=[(0,3,6,10,14,19,25,34)[R[i]]+(6 if R[i]==0 else 0)for i in range(32)]
+PM=[(0,4,8,13,19,26,36,0)[R[i]]+(6 if R[i]==0 else 0)for i in range(32)]
 PK=[int(6-2*max(abs(C[i]-3.5),abs(R[i]-3.5)))for i in range(32)]
 def md(a,c):
  r=(R[a]+R[c])//2;f=(C[a]+C[c])//2;return r*4+(f-r%2)//2
-TT={};KL=[None]*64;HS=[0]*1024;NN=0;BUD=15000
+TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=15000
 class A(Exception):pass
 def cap(b,s,i,p,path,out):
  f=0
@@ -53,13 +53,15 @@ def do(b,m):
  if p==3 and m[-1]<4:p=4
  b[m[-1]]=p
 def ev(b):
- v=0
+ v=0;c=0
  for i,p in enumerate(b):
-  if p==1:v+=100+PM[i]
-  elif p==2:v+=280+PK[i]
-  elif p==3:v-=100+PM[31-i]
-  elif p==4:v-=280+PK[31-i]
- return v
+  if p:
+   c+=1
+   if p==1:v+=100+PM[i]
+   elif p==2:v+=280+PK[i]
+   elif p==3:v-=100+PM[31-i]
+   else:v-=280+PK[31-i]
+ return v+v*(24-c)//24
 def cv(b,m):
  v=0
  for a,c in zip(m,m[1:]):
@@ -75,9 +77,11 @@ def qs(b,s,a,be,pl,n):
  ms=gen(b,s)
  if not ms:return -9999+pl
  st=ev(b)if s==0 else -ev(b)
+ q=abs(R[ms[0][1]]-R[ms[0][0]])!=2
+ if q:st+=2*len(ms)
  if st>a:a=st
  if a>=be:return a
- if abs(R[ms[0][1]]-R[ms[0][0]])!=2:return st
+ if q:return st
  for m in ms:
   b2=b[:];do(b2,m)
   v=-qs(b2,1-s,-be,-a,pl+1,0)
@@ -146,4 +150,3 @@ while True:
   m=choose(b,s,int(t[2]));ms="".join(NM[x] for x in m)
   if ms not in g["legal_moves"]:ms=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":ms})
-print("done",g['wins'],g['draws'],g['losses'])
