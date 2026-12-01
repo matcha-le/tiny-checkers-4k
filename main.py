@@ -15,7 +15,7 @@ PM=[(0,4,8,13,19,26,36,0)[R[i]]+(6 if R[i]==0 else 0)for i in range(32)]
 PK=[6-2*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in range(32)]
 def md(a,c):
  r=(R[a]+R[c])//2;f=(C[a]+C[c])//2;return r*4+(f-r%2)//2
-TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=45000
+TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=15000
 class A(Exception):pass
 def cap(b,s,i,p,path,out):
  f=0
