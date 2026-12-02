@@ -18,7 +18,7 @@ PK=[12-4*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in T]
 VT=[[0]*32,[100+x for x in PM],[300+x for x in PK],[-100-PM[31-i]for i in T],[-300-PK[31-i]for i in T]]
 def md(a,c):
  r=(R[a]+R[c])//2;f=(C[a]+C[c])//2;return r*4+(f-r%2)//2
-TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=15000
+TT={};KL=[0]*64;HS=[0]*1024;NN=0;BUD=20000
 class A(Exception):pass
 def cap(b,s,i,p,path,out):
  f=0
