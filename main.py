@@ -87,12 +87,13 @@ def sr(s,d,a,be,pl,n):
   if j==0:v=-sr(1-s,w,-be,-a,pl+1,nn)
   else:
    v=-sr(1-s,w,-a-1,-a,pl+1,nn)
-   if v>a and v<be:v=-sr(1-s,d-1,-be,-a,pl+1,nn)
+   if v>a and(v<be or w<d-1):v=-sr(1-s,d-1,-be,-a,pl+1,nn)
   undo(m,u)
   if v>best:best=v;bm=m
   if v>a:a=v
   if a>=be:HS[h(m)]+=d*d;break
- if len(TT)<4e5:TT[k]=(d,best,(best<=ao)*2+(best>=be),bm)
+ if len(TT)>4e5:TT.clear()
+ TT[k]=(d,best,(best<=ao)*2+(best>=be),bm)
  return best
 def choose(b,s,n):
  global B,H,V,MT,PC,NN
