@@ -6,20 +6,20 @@ C=[(i%4)*2+i//4%2 for i in T]
 NM=[chr(97+C[i])+str(R[i]+1)for i in T]
 def nb(i,dr,df):
  r,f=R[i]+dr,C[i]+df
- if 0<=r<8 and 0<=f<8:
+ if-1<r<8 and-1<f<8:
   j=r*4+(f-r%2)//2;r+=dr;f+=df
-  return j,r*4+(f-r%2)//2 if 0<=r<8 and 0<=f<8 else-1
+  return j,r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
  return -1,-1
 NB=[[nb(i,dr,df)for dr,df in((1,1),(1,-1),(-1,1),(-1,-1))]for i in T]
 DS=((0,1),)*2+((0,1,2,3),(2,3),(0,1,2,3))
 CP=[[[x for d in DS[p]if(x:=NB[i][d])[1]>=0]for p in range(5)]for i in T]
-PM=[(0,4,8,13,19,30,48,0)[R[i]]+(R[i]==0)*16+(C[i]in(2,3,4,5))*3 for i in T]
+PM=[(0,4,8,13,19,30,48,0)[R[i]]+(R[i]<1)*16+(1<C[i]<6)*3 for i in T]
 PK=[12-4*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in T]
-VT=[[0]*32,[100+x for x in PM],[300+x for x in PK],[-100-PM[31-i]for i in T],[-300-PK[31-i]for i in T]]
+VT=[[0]*32,[100+x for x in PM],[315+x for x in PK],[-100-x for x in PM[::-1]],[-315-x for x in PK[::-1]]]
 def md(a,c):return(R[a]+R[c])//2*4+((C[a]+C[c])//2-(R[a]+R[c])//2%2)//2
 def pg(p,l):return p==1 and l>=28 or p==3 and l<4
 def cq(m):return abs(R[m[1]]-R[m[0]])==2
-TT={};NN=0;BUD=0
+TT={};NN=0;BUD=11000
 class A(Exception):pass
 def cap(b,s,i,p,path,out):
  f=0
@@ -36,7 +36,7 @@ def gen(b,s):
  for i,p in enumerate(b):
   if p and(p<3)==(s==0):
    cap(b,s,i,p,[i],cp)
-   mv+=[[i,j]for d in DS[p]if(j:=NB[i][d][0])>=0 and b[j]==0]
+   mv+=[[i,j]for d in DS[p]if(j:=NB[i][d][0])>-1 and b[j]<1]
  return cp or mv
 def do(b,m):
  p=b[m[0]];b[m[0]]=0
@@ -45,23 +45,23 @@ def do(b,m):
  if pg(p,m[-1]):p+=1
  b[m[-1]]=p
 def ev(b):
- v=c=kc=0;bk=[];wk=[];bp=[];wp=[]
+ v=c=kc=mb=0;bp=[];wp=[];bk=[];wk=[]
  for i,p in enumerate(b):
   if p:
-   c+=1;v+=VT[p][i]
+   c+=1;v+=VT[p][i];sg=1 if p<3 else-1
+   if p%2<1:kc+=sg*PK[i]
+   mb+=sg*sum(b[j]<1 for d in DS[p]if(j:=NB[i][d][0])>-1)
    bp.append(i)if p<3 else wp.append(i)
-   if p==2:kc+=PK[i];bk.append(i)
-   if p==4:kc-=PK[i];wk.append(i)
- e=24-c;v+=v*e//24+kc*e//12
- if c<13:
-  if v>0 and bk:v-=5*min(max(abs(R[k]-R[j]),abs(C[k]-C[j]))for k in bk for j in wp)
-  if v<0 and wk:v+=5*min(max(abs(R[k]-R[j]),abs(C[k]-C[j]))for k in wk for j in bp)
+   bk.append(i)if p==2 else wk.append(i)if p==4 else 0
+ e=24-c;v+=v*e//24+kc*e//12+2*mb
+ if c<13 and v>0 and bk:v-=5*min(max(abs(R[k]-R[j]),abs(C[k]-C[j]))for k in bk for j in wp)
+ if c<13 and v<0 and wk:v+=5*min(max(abs(R[k]-R[j]),abs(C[k]-C[j]))for k in wk for j in bp)
  return v
 def cv(b,m):
  v=0
  for a,c in zip(m,m[1:]):
   if cq([a,c]):
-   q=b[md(a,c)];v+=100 if q%2 else 300
+   v+=100 if b[md(a,c)]%2 else 300
  if pg(b[m[0]],m[-1]):v+=60
  return v
 def so(b,ms,tm):ms.sort(key=lambda m:(m==tm,cv(b,m)),reverse=True)
@@ -72,7 +72,7 @@ def qs(b,s,a,be,pl,n):
  ms=gen(b,s)
  if not ms:return -9999+pl
  st=ev(b)*(1-2*s)
- if not cq(ms[0]):return st+3*len(ms)
+ if not cq(ms[0]):return st+len(ms)
  for m in ms:
   b2=b[:];do(b2,m)
   v=-qs(b2,1-s,-be,-a,pl+1,0)
@@ -97,12 +97,10 @@ def sr(b,s,d,a,be,pl,n):
  so(b,ms,tm)
  for j,m in enumerate(ms):
   b2=b[:];do(b2,m)
-  c=cq(m);nn=0 if c else n+1;pr=pg(b[m[0]],m[-1])
-  w=d if pr or len(ms)<2 else d-1 if c or j<4 or d<4 else d-2
-  if j==0:v=-sr(b2,1-s,w,-be,-a,pl+1,nn)
-  else:
-   v=-sr(b2,1-s,w,-a-1,-a,pl+1,nn)
-   if v>a and v<be:v=-sr(b2,1-s,d-1,-be,-a,pl+1,nn)
+  c=cq(m);nn=0 if c else n+1
+  w=d if pg(b[m[0]],m[-1])else d-1 if c or j<4 or d<4 else d-2
+  v=-sr(b2,1-s,w,-be,-a,pl+1,nn)
+  if w<d-1 and v>a:v=-sr(b2,1-s,d-1,-be,-a,pl+1,nn)
   if v>best:best=v;bm=m
   if v>a:a=v
   if a>=be:break
@@ -120,13 +118,13 @@ def root(b,s,d,n):
   if v>a:a=v
  return best,bm
 def choose(b,s,n):
- global NN,BUD
+ global NN
  ms=gen(b,s)
  if len(ms)==1:return ms[0]
- BUD=875*(8+b.count(0));NN=0;best=ms[0]
+ NN=0;best=ms[0]
  try:
   for d in range(1,40):
-   _,best=root(b,s,d,n)
+   best=root(b,s,d,n)[1]
  except A:pass
  return best
 def post(p,body):
@@ -136,7 +134,6 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   t=g["position"].split();b=["bBwW".find(ch)+1 for ch in t[0]]
-  s=t[1]!='b';m=choose(b,s,int(t[2]));ms="".join(NM[x]for x in m)
-  L=g["legal_moves"]
-  if ms not in L:ms=L[0]
+  s=t[1]>'b';m=choose(b,s,int(t[2]));ms="".join(NM[x]for x in m)
+  if ms not in g["legal_moves"]:ms=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":ms})
