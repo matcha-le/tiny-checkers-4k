@@ -13,8 +13,8 @@ def nb(i,dr,df):
 NB=[[nb(i,dr,df)for dr,df in((1,1),(1,-1),(-1,1),(-1,-1))]for i in T]
 DS=((0,1),(0,1),(0,1,2,3),(2,3),(0,1,2,3))
 CP=[[[NB[i][d]for d in DS[p]if NB[i][d][1]>=0]for p in range(5)]for i in T]
-PM=[(0,4,8,13,19,26,36,0)[R[i]]+(6 if R[i]==0 else 0)for i in T]
-PK=[6-2*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in T]
+PM=[(0,4,8,13,19,30,48,0)[R[i]]+(9 if R[i]==0 else 0)+(C[i]in(2,3,4,5))*3 for i in T]
+PK=[12-4*max(abs(C[i]-3.5),abs(R[i]-3.5))for i in T]
 VT=[[0]*32,[100+x for x in PM],[300+x for x in PK],[-100-PM[31-i]for i in T],[-300-PK[31-i]for i in T]]
 def md(a,c):
  r=(R[a]+R[c])//2;f=(C[a]+C[c])//2;return r*4+(f-r%2)//2
@@ -46,10 +46,11 @@ def do(b,m):
  if p==1 and m[-1]>=28 or p==3 and m[-1]<4:p+=1
  b[m[-1]]=p
 def ev(b):
- v=0;c=0
+ v=c=kc=0
  for i,p in enumerate(b):
-  if p:c+=1;v+=VT[p][i]
- return v+v*(24-c)//24
+  if p:c+=1;v+=VT[p][i];kc+=PK[i]if p==2 else-PK[i]if p==4 else 0
+ e=24-c
+ return v+v*e//24+kc*e//12
 def cv(b,m):
  v=0
  for a,c in zip(m,m[1:]):
@@ -64,9 +65,7 @@ def qs(b,s,a,be,pl,n):
  ms=gen(b,s)
  if not ms:return -9999+pl
  st=ev(b)*(1-2*s)
- if abs(R[ms[0][1]]-R[ms[0][0]])!=2:return st+2*len(ms)
- if st>a:a=st
- if a>=be:return a
+ if abs(R[ms[0][1]]-R[ms[0][0]])!=2:return st+3*len(ms)
  for m in ms:
   b2=b[:];do(b2,m)
   v=-qs(b2,1-s,-be,-a,pl+1,0)
@@ -93,7 +92,8 @@ def sr(b,s,d,a,be,pl,n):
   b2=b[:];do(b2,m)
   c=abs(R[m[1]]-R[m[0]])==2
   nn=0 if c else n+1
-  w=d-1 if c or j<4 or d<4 else d-2
+  pr=(b[m[0]]==1 and m[-1]>=28)or(b[m[0]]==3 and m[-1]<4)
+  w=d if pr else d-1 if c or j<4 or d<4 else d-2
   if j==0:v=-sr(b2,1-s,w,-be,-a,pl+1,nn)
   else:
    v=-sr(b2,1-s,w,-a-1,-a,pl+1,nn)
@@ -104,14 +104,14 @@ def sr(b,s,d,a,be,pl,n):
    KL[pl]=m
    HS[m[0]*32+m[-1]]+=d*d
    break
- if len(TT)>300000:TT.clear()
+ if len(TT)>3e5:TT.clear()
  TT[k]=(d,best,2 if best<=ao else 1 if best>=bo else 0,bm)
  return best
 def root(b,s,d,n):
  ms=gen(b,s)
  e=TT.get((bytes(b),s));tm=e[3]if e else None
  ms.sort(key=lambda m:(m==tm,cv(b,m),HS[m[0]*32+m[-1]]),reverse=True)
- best=-10**9;bm=ms[0];a=-10**9
+ a=best=-10**9;bm=ms[0]
  for m in ms:
   b2=b[:];do(b2,m)
   v=-sr(b2,1-s,d-1,-10**9,-a,1,0 if abs(R[m[1]]-R[m[0]])==2 else n+1)
@@ -134,9 +134,9 @@ while True:
  g=post("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":
-  t=g["position"].split();b=[0]*32
-  for i,ch in enumerate(t[0]):b[i]="bBwW".find(ch)+1
-  s=0 if t[1]=='b' else 1
+  t=g["position"].split();b=["bBwW".find(ch)+1 for ch in t[0]]
+  s=t[1]!='b'
   m=choose(b,s,int(t[2]));ms="".join(NM[x]for x in m)
-  if ms not in g["legal_moves"]:ms=g["legal_moves"][0]
+  L=g["legal_moves"]
+  if ms not in L:ms=L[0]
   g=post("/move",{"game":g["game"],"move":ms})
