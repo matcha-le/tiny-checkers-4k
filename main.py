@@ -10,8 +10,8 @@ DS=((),(0,1),(0,1,2,3),(2,3),(0,1,2,3))
 JP=[[[NB[i][d]for d in DS[p]if NB[i][d][1]>=0]for p in T[:5]]for i in T]
 PM=[R[i]*R[i]//3+R[i]+(1<R[i]<6)*(1<C[i]<6)*3+(i<4)*(0,8,4,8)[i%4]-(C[i]%7==0)for i in T]
 PK=[3*(min(C[i],7-C[i])+min(R[i],7-R[i]))-6 for i in T]
-VT=[[100+x for x in PM],[135+x for x in PK],[-100-PM[31-i]for i in T],[-135-PK[i]for i in T]]
-MV=(0,100,135,-100,-135);M=2**64-1;x=1;I=10**9
+VT=[[100+x for x in PM],[150+x for x in PK],[-100-PM[31-i]for i in T],[-150-PK[i]for i in T]]
+MV=(0,100,150,-100,-150);M=2**64-1;x=1;I=10**9
 def rn():
  global x;x^=x<<13&M;x^=x>>7;x^=x<<17&M;return x
 Z=[[rn()for i in T]for _ in T[:5]];ZS=rn()
@@ -83,7 +83,7 @@ def sr(s,d,a,be,pl,n):
  ao=a;bm=None;best=-I;od(ms,tm)
  for j,m in enumerate(ms):
   c=ic(m);nn=0 if c else n+1;p=B[m[0]]
-  w=d if cr(p,m[-1])else d-1 if c or j<4 or d<4 else d-2
+  w=d if cr(p,m[-1])or len(ms)<2 else d-1 if c or j<4 or d<4 else d-2
   u=do(m)
   if j==0:v=-sr(1-s,w,-be,-a,pl+1,nn)
   else:
@@ -107,10 +107,11 @@ def choose(b,s,n):
  try:
   for d in range(40):
    e=TT.get(k0);od(ms,e[3]if e else None)
-   a=-I
+   a=-I;b2=best
    for m in ms:
     u=do(m);v=-sr(1-s,d-1,-I,-a,1,0 if ic(m) else n+1);undo(m,u)
-    if v>a:a=v;best=m
+    if v>a:a=v;b2=m
+   best=b2
  except A:pass
  return best
 def post(p,b):
