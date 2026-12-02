@@ -1,5 +1,5 @@
 import json,os,urllib.request as u
-E=os.getenv("MAKEFUN_ENV_URL");T=range(32);R=[i//4 for i in T];C=[i%4*2+R[i]%2 for i in T]
+E=os.getenv("MAKEFUN_ENV_URL");T=range(32);R=[i>>2 for i in T];C=[i%4*2+R[i]%2 for i in T]
 def nb(i,a,b):
  r,f=R[i]+a,C[i]+b
  j=r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
@@ -15,9 +15,10 @@ MV=(0,100,135,-100,-135);M=2**64-1;x=1;I=10**9
 def rn():
  global x;x^=x<<13&M;x^=x>>7;x^=x<<17&M;return x
 Z=[[rn()for i in T]for _ in T[:5]];ZS=rn()
-B=[0]*32;H=V=MT=PC=0;TT={};HS=[0]*1024;NN=0;BUD=3e4
+B=[0]*32;H=V=MT=PC=0;TT={};HS=[0]*1024;NN=0;BUD=55e3
 class A(Exception):0
-h=lambda m:m[0]*32+m[-1]
+cr=lambda p,l:p%2 and(l>=28 if p<2 else l<4)
+ic=lambda m:abs(m[1]-m[0])>5
 def adj(p,i,g):
  global H,V,MT;H^=Z[p][i];V+=g*VT[p-1][i];MT+=g*MV[p]
 def cap(s,i,path,out):
@@ -26,7 +27,7 @@ def cap(s,i,path,out):
   q=b[j]
   if q and(q<3)==s and b[l]==0:
    f=1;b[j]=0;b[i]=0;b[l]=p
-   if p%2 and(l>=28 if p<2 else l<4):out.append(path+[l])
+   if cr(p,l):out.append(path+[l])
    else:cap(s,l,path+[l],out)
    b[j]=q;b[i]=p;b[l]=0
  if not f and len(path)>1:out.append(path)
@@ -41,7 +42,7 @@ def do(m):
  for a,c in zip(m,m[1:]):
   if abs(c-a)>5:
    j=(a+c)//2+R[a]%2;q=b[j];caps.append((j,q));b[j]=0;adj(q,j,-1);PC-=1
- np=p+(p%2 and(m[-1]>=28 if p<2 else m[-1]<4))
+ np=p+cr(p,m[-1])
  b[m[-1]]=np;adj(np,m[-1],1)
  return caps,p,np
 def undo(m,u):
@@ -52,15 +53,15 @@ def undo(m,u):
 def cv(m):
  b=B;v=0
  for a,c in zip(m,m[1:]):
-  if abs(c-a)>5:v+=100+35*(b[(a+c)//2+R[a]%2]%2==0)
- p=b[m[0]];return v+35*(p%2 and(m[-1]>=28 if p<2 else m[-1]<4))
-od=lambda ms,tm:ms.sort(key=lambda m:(m==tm,cv(m),HS[h(m)]),reverse=True)
+  if abs(c-a)>5:v+=abs(MV[b[(a+c)//2+R[a]%2]])
+ p=b[m[0]];return v+35*cr(p,m[-1])
+od=lambda ms,tm:ms.sort(key=lambda m:(m==tm,cv(m),HS[m[0]*32+m[-1]]),reverse=True)
 def qs(s,a,be,pl):
  global NN;NN+=1
  if NN>BUD:raise A
  ms=gen(s)
  if not ms:return -9999+pl
- if abs(ms[0][1]-ms[0][0])<6:return(V+MT*(24-PC)//96)*(1-2*s)+3*len(ms)
+ if not ic(ms[0]):return(V+MT*(24-PC)//96)*(1-2*s)+3*len(ms)
  for m in ms:
   u=do(m);v=-qs(1-s,-be,-a,pl+1);undo(m,u)
   if v>a:a=v
@@ -70,8 +71,6 @@ def sr(s,d,a,be,pl,n):
  global NN;NN+=1
  if NN>BUD:raise A
  if n>=40:return 0
- ms=gen(s)
- if not ms:return -9999+pl
  if d<=0:return qs(s,a,be,pl)
  k=H^n*2654435761^ZS*s;e=TT.get(k);tm=e[3]if e else None
  if e and e[0]>=d:
@@ -79,10 +78,12 @@ def sr(s,d,a,be,pl,n):
   if e[2]==1:a=max(a,e[1])
   if e[2]==2:be=min(be,e[1])
   if a>=be:return e[1]
+ ms=gen(s)
+ if not ms:return -9999+pl
  ao=a;bm=None;best=-I;od(ms,tm)
  for j,m in enumerate(ms):
-  c=abs(m[1]-m[0])>5;nn=0 if c else n+1;p=B[m[0]]
-  w=d if p%2 and(m[-1]>=28 if p<2 else m[-1]<4)else d-1 if c or j<4 or d<4 else d-2
+  c=ic(m);nn=0 if c else n+1;p=B[m[0]]
+  w=d if cr(p,m[-1])else d-1 if c or j<4 or d<4 else d-2
   u=do(m)
   if j==0:v=-sr(1-s,w,-be,-a,pl+1,nn)
   else:
@@ -91,7 +92,7 @@ def sr(s,d,a,be,pl,n):
   undo(m,u)
   if v>best:best=v;bm=m
   if v>a:a=v
-  if a>=be:HS[h(m)]+=d*d;break
+  if a>=be:HS[m[0]*32+m[-1]]+=d*d;break
  if len(TT)>4e5:TT.clear()
  TT[k]=(d,best,(best<=ao)*2+(best>=be),bm)
  return best
@@ -108,7 +109,7 @@ def choose(b,s,n):
    e=TT.get(k0);od(ms,e[3]if e else None)
    a=-I
    for m in ms:
-    u=do(m);v=-sr(1-s,d-1,-I,-a,1,0 if abs(m[1]-m[0])>5 else n+1);undo(m,u)
+    u=do(m);v=-sr(1-s,d-1,-I,-a,1,0 if ic(m) else n+1);undo(m,u)
     if v>a:a=v;best=m
  except A:pass
  return best
@@ -119,6 +120,6 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   p,s,n=g["position"].split()
-  m=choose(["bBwW".find(ch)+1 for ch in p],s!='b',int(n))
+  m=choose([1+"bBwW".find(ch)for ch in p],s!='b',int(n))
   ms="".join("abcdefgh"[C[x]]+str(R[x]+1)for x in m);L=g["legal_moves"]
   g=post("/move",{"game":g["game"],"move":ms if ms in L else L[0]})
