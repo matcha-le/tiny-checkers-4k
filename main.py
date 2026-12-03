@@ -1,21 +1,18 @@
 import json,os,urllib.request as u
 E=os.getenv("MAKEFUN_ENV_URL");T=range(32);R=[i>>2 for i in T];C=[i%4*2+R[i]%2 for i in T]
+q=lambda r,f:r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
 def nb(i,a,b):
  r,f=R[i]+a,C[i]+b
- j=r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
- r+=a;f+=b
- return j,r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
+ return q(r,f),q(r+a,f+b)
 NB=[[nb(i,a,b)for a in(1,-1)for b in(1,-1)]for i in T]
 DS=((),(0,1),(0,1,2,3),(2,3),(0,1,2,3))
 JP=[[[NB[i][d]for d in DS[p]if NB[i][d][1]>=0]for p in T[:5]]for i in T]
-PM=[R[i]*R[i]//3+R[i]+(1<R[i]<6)*(1<C[i]<6)*3+(i<4)*(0,8,4,8)[i%4]-(C[i]%7==0)for i in T]
+PM=[R[i]*(R[i]+3)//3+(1<R[i]<6)*(1<C[i]<6)*3+(i<4)*(0,8,4,8)[i%4]-(C[i]%7==0)for i in T]
 PK=[3*(min(C[i],7-C[i])+min(R[i],7-R[i]))-6 for i in T]
 VT=[[100+x for x in PM],[150+x for x in PK],[-100-PM[31-i]for i in T],[-150-PK[i]for i in T]]
 MV=(0,100,150,-100,-150);M=2**64-1;x=1;I=10**9
-def rn():
- global x;x^=x<<13&M;x^=x>>7;x^=x<<17&M;return x
-Z=[[rn()for i in T]for _ in T[:5]];ZS=rn()
-B=[0]*32;H=V=MT=PC=0;TT={};HS=[0]*1024;NN=0;BUD=55e3
+Z=[[(x:=x^x<<13&M,x:=x^x>>7,x:=x^x<<17&M)[2]for i in T]for _ in T[:5]];ZS=x
+B=[0]*32;H=V=MT=PC=0;TT={};HS=[0]*1024;NN=0;BUD=55e3;CT=[0]*3
 class A(Exception):0
 cr=lambda p,l:p%2 and(l>=28 if p<2 else l<4)
 ic=lambda m:abs(m[1]-m[0])>5
@@ -58,10 +55,11 @@ def cv(m):
 od=lambda ms,tm:ms.sort(key=lambda m:(m==tm,cv(m),HS[m[0]*32+m[-1]]),reverse=True)
 def qs(s,a,be,pl):
  global NN;NN+=1
- if NN>BUD:raise A
+ if NN>BD:raise A
  ms=gen(s)
  if not ms:return -9999+pl
- if not ic(ms[0]):return(V+MT*(24-PC)//96)*(1-2*s)+3*len(ms)
+ ms.sort(key=cv,reverse=True)
+ if not ic(ms[0]):return(V+MT*(24-PC)//64)*(1-2*s)+3*len(ms)
  for m in ms:
   u=do(m);v=-qs(1-s,-be,-a,pl+1);undo(m,u)
   if v>a:a=v
@@ -69,10 +67,10 @@ def qs(s,a,be,pl):
  return a
 def sr(s,d,a,be,pl,n):
  global NN;NN+=1
- if NN>BUD:raise A
+ if NN>BD:raise A
  if n>=40:return 0
  if d<=0:return qs(s,a,be,pl)
- k=H^n*2654435761^ZS*s;e=TT.get(k);tm=e[3]if e else None
+ k=H^n*2654435761^ZS*s;e=TT.get(k);tm=e and e[3]
  if e and e[0]>=d:
   if e[2]==0:return e[1]
   if e[2]==1:a=max(a,e[1])
@@ -80,10 +78,10 @@ def sr(s,d,a,be,pl,n):
   if a>=be:return e[1]
  ms=gen(s)
  if not ms:return -9999+pl
- ao=a;bm=None;best=-I;od(ms,tm)
+ ao=a;best=-I;od(ms,tm)
  for j,m in enumerate(ms):
   c=ic(m);nn=0 if c else n+1;p=B[m[0]]
-  w=d if cr(p,m[-1])or len(ms)<2 else d-1 if c or j<4 or d<4 else d-2
+  w=d if cr(p,m[-1])or len(ms)<2 or(c and d<3) else d-1 if c or j<4 or d<4 else d-2
   u=do(m)
   if j==0:v=-sr(1-s,w,-be,-a,pl+1,nn)
   else:
@@ -93,34 +91,35 @@ def sr(s,d,a,be,pl,n):
   if v>best:best=v;bm=m
   if v>a:a=v
   if a>=be:HS[m[0]*32+m[-1]]+=d*d;break
- if len(TT)>4e5:TT.clear()
+ len(TT)>4e5 and TT.clear()
  TT[k]=(d,best,(best<=ao)*2+(best>=be),bm)
  return best
 def choose(b,s,n):
- global B,H,V,MT,PC,NN
- B=b[:];H=V=MT=PC=0
+ global B,H,V,MT,PC,NN,BD
+ B=b[:];H=V=MT=PC=NN=0;CT[1]+=1
  for i,p in enumerate(B):
   if p:adj(p,i,1);PC+=1
  ms=gen(s)
  if len(ms)<2:return ms[0]
- NN=0;best=ms[0];k0=H^n*2654435761^ZS*s
+ BD=max(6e3,min(BUD,(34e6-CT[2])//max(1200-CT[0]*48-CT[1],6)))
+ best=ms[0];k0=H^n*2654435761^ZS*s
  try:
-  for d in range(40):
-   e=TT.get(k0);od(ms,e[3]if e else None)
+  for d in T:
+   od(ms,TT.get(k0,(0,)*4)[3])
    a=-I;b2=best
    for m in ms:
     u=do(m);v=-sr(1-s,d-1,-I,-a,1,0 if ic(m) else n+1);undo(m,u)
     if v>a:a=v;b2=m
    best=b2
  except A:pass
+ CT[2]+=NN
  return best
-def post(p,b):
- with u.urlopen(u.Request(E+p,json.dumps(b).encode(),{"content-type":"application/json"}))as r:return json.load(r)
+post=lambda p,b:json.load(u.urlopen(u.Request(E+p,json.dumps(b).encode(),{"content-type":"application/json"})))
 while True:
- g=post("/game",{})
+ g=post("/game",{});CT[0]+=1;CT[1]=0
  if g["status"]=="done":break
  while g["status"]=="your_move":
   p,s,n=g["position"].split()
   m=choose([1+"bBwW".find(ch)for ch in p],s!='b',int(n))
   ms="".join("abcdefgh"[C[x]]+str(R[x]+1)for x in m);L=g["legal_moves"]
-  g=post("/move",{"game":g["game"],"move":ms if ms in L else L[0]})
+  g=post("/move",{"game":g["game"],"move":ms*(ms in L)or L[0]})
