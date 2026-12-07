@@ -2,8 +2,9 @@ import json,os,urllib.request as u
 E=os.getenv("MAKEFUN_ENV_URL");T=range(32);R=[i>>2 for i in T];C=[i%4*2+R[i]%2 for i in T]
 q=lambda r,f:r*4+(f-r%2)//2 if-1<r<8 and-1<f<8 else-1
 NB=[[(q(R[i]+a,C[i]+b),q(R[i]+2*a,C[i]+2*b))for a in(1,-1)for b in(1,-1)]for i in T]
-DS=((),(0,1),(0,1,2,3),(2,3),(0,1,2,3))
-JP=[[[NB[i][d]for d in DS[p]if NB[i][d][1]>=0]for p in T[:5]]for i in T]
+DS=((),(0,1),T[:4],(2,3),T[:4])
+JP=[[[y for d in DS[p]if(y:=NB[i][d])[1]>=0]for p in T[:5]]for i in T]
+ST=[[[y for d in DS[p]if(y:=NB[i][d][0])>=0]for p in T[:5]]for i in T]
 PM=[R[i]*(R[i]+3)//3+(1<R[i]<6)*(1<C[i]<6)*3+(i<4)*(0,8,4,8)[i%4]-(C[i]%7==0)for i in T]
 PK=[3*(min(C[i],7-C[i])+min(R[i],7-R[i]))-6 for i in T]
 VT=[[100+PM[i],175+PK[i],-100-PM[31-i],-175-PK[i]]for i in T]
@@ -28,7 +29,7 @@ def gen(s):
  b=B;own=[i for i in T if(p:=b[i])and(p<3)!=s];cp=[]
  for i in own:cap(s,i,[i],cp)
  if cp:return cp
- return[[i,j]for i in own for d in DS[b[i]]if(j:=NB[i][d][0])>=0 and b[j]==0]
+ return[[i,j]for i in own for j in ST[i][b[i]]if b[j]==0]
 def do(m):
  global PC
  b=B;p=b[m[0]];caps=[];b[m[0]]=0;adj(p,m[0],-1)
@@ -53,23 +54,22 @@ def sr(s,d,a,be,pl,n):
  global NN;NN+=1
  if NN>BD:raise EOFError
  if n>=40:return 0
- e=tm=0
- if d>0:
-  k=H^n*2654435761^ZS*s;e=TT.get(k);tm=e and e[3]
-  if e and e[0]>=d:
-   if e[2]==0:return e[1]
-   if e[2]==1:a=max(a,e[1])
-   if e[2]==2:be=min(be,e[1])
-   if a>=be:return e[1]
+ k=H^n*2654435761^ZS*s;e=d>0 and TT.get(k);tm=e and e[3]
+ if e and e[0]>=d:
+  if e[2]==0:return e[1]
+  if e[2]==1:a=max(a,e[1])
+  if e[2]==2:be=min(be,e[1])
+  if a>=be:return e[1]
+ if not e and d>4:d-=1
  ms=gen(s)
  if not ms:return -9999+pl
  if d<=0 and not ic(ms[0]):
-  om=sum(B[j]==0 for i in T if(p:=B[i])and(p<3)==s for d in DS[p]if(j:=NB[i][d][0])>=0)
+  om=sum(B[j]==0 for i in T if(p:=B[i])and(p<3)==s for j in ST[i][p])
   return(V+MT*(24-PC)//56)*(1-2*s)+2*(len(ms)-om)
  ao=a;best=-I;od(ms,tm);tr=[];b=B
  for j,m in enumerate(ms):
-  c=ic(m);nn=0 if c else n+1;p=b[m[0]]
-  w=d if cr(p,m[-1])or len(ms)<2 or(c and d<3) else d-1 if c or j<4 or d<4 or HS[m[0]*32+m[-1]]>400 else d-3 if j>7 and d>6 else d-2
+  c=ic(m);nn=0 if c else n+1;p=b[m[0]];hi=m[0]*32+m[-1]
+  w=d if cr(p,m[-1])or len(ms)<2 or(c and d<3) else d-1 if c or j<3 or d<4 or HS[hi]>1200 else d-3 if j>5 and d>5 else d-2
   u=do(m)
   if j==0:v=-sr(1-s,w,-be,-a,pl+1,nn)
   else:
@@ -79,7 +79,7 @@ def sr(s,d,a,be,pl,n):
   if v>best:best=v;bm=m
   if v>a:a=v
   if a>=be:
-   HS[m[0]*32+m[-1]]+=d*d
+   HS[hi]+=d*d
    for t in tr:HS[t[0]*32+t[-1]]-=d*d//2
    break
   tr.append(m)
@@ -92,8 +92,8 @@ def choose(b,s,n):
   if p:adj(p,i,1);PC+=1
  ms=gen(s)
  if len(ms)<2:return ms[0]
- len(TT)>4e5 and TT.clear()
- BD=max(6e3,min(BUD,(26e6-CT[2])//max(1200-CT[0]*48-CT[1],6)))
+ len(TT)>6e5 and TT.clear()
+ BD=max(6e3,min(BUD,(273e5-CT[2])//max(1200-CT[0]*48-CT[1],6)))
  best=ms[0];k0=H^n*2654435761^ZS*s
  try:
   for d in T:
